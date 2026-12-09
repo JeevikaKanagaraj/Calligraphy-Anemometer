@@ -119,6 +119,51 @@
       this._playNoise(0.05, 1100, 1.8, 0.05);
     }
 
+    playMetronomeBeat(isAccent) {
+      if (!this.metronomeEnabled) return;
+      this._playTone(isAccent ? 760 : 560, 0.045, 'sine', isAccent ? 0.11 : 0.065, 0, 260);
+    }
+
+    playRhythmResult(grade, combo = 0) {
+      if (grade === 'PERFECT') {
+        const lift = Math.min(12, combo) * 14;
+        this._playTone(523.25 + lift, 0.18, 'triangle', 0.18, 0);
+        this._playTone(659.25 + lift, 0.22, 'sine', 0.14, 0.04);
+      } else if (grade === 'GOOD') {
+        this._playTone(440, 0.14, 'triangle', 0.13, 0);
+      } else {
+        this._playTone(155, 0.16, 'sawtooth', 0.11, 0, 110);
+      }
+    }
+
+    playWarning() {
+      this._playTone(680, 0.14, 'square', 0.09, 0, 620);
+      this._playTone(540, 0.16, 'triangle', 0.1, 0.09, 480);
+    }
+
+    playInkSplash() {
+      this._playNoise(0.24, 420, 0.9, 0.24);
+      this._playTone(130, 0.22, 'sawtooth', 0.12, 0, 72);
+    }
+
+    playInkBlot() {
+      this._playNoise(0.1, 1800, 1.4, 0.14);
+      this._playTone(620, 0.08, 'sine', 0.1, 0, 880);
+    }
+
+    playLevelComplete() {
+      const notes = [392, 493.88, 587.33, 783.99];
+      notes.forEach((n, idx) => {
+        this._playTone(n, 0.34, 'triangle', 0.16, idx * 0.09);
+      });
+    }
+
+    playGameOver() {
+      this._playNoise(0.45, 280, 0.8, 0.28);
+      [260, 210, 155, 105].forEach((n, idx) => {
+        this._playTone(n, 0.32, 'sawtooth', 0.14, idx * 0.11, n * 0.8);
+      });
+    }
   }
 
   global.Inkstorm = global.Inkstorm || {};
