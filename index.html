@@ -238,6 +238,112 @@
       </div>
     </section>
 
+    <!-- ==================== 5. GAMEPLAY SCREEN ==================== -->
+    <section id="game-screen" class="screen" aria-label="Laboratory Gameplay">
+      <!-- Top HUD Bar -->
+      <header class="hud-top">
+        <div class="hud-group hud-group--left">
+          <div class="hud-pill">
+            <span class="hud-label">CHAMBER</span>
+            <strong id="hud-level-name">I · Tutorial</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">TIME</span>
+            <strong id="hud-timer">00:00</strong>
+          </div>
+        </div>
+
+        <!-- Central Rhythm & Stability Readout -->
+        <div class="hud-group hud-group--center">
+          <div class="beat-widget" title="Rhythm Beat Indicator">
+            <div class="beat-ring-outer">
+              <div id="hud-beat-pulse" class="beat-ring-inner"></div>
+              <div id="hud-beat-core" class="beat-core">♪</div>
+            </div>
+            <div class="beat-meta">
+              <span class="hud-label">RHYTHM</span>
+              <strong id="hud-combo">0× COMBO</strong>
+              <span id="hud-judgment" class="judgment-tag">—</span>
+            </div>
+          </div>
+
+          <div class="hud-pill hud-pill--pressure" id="hud-pressure-pill">
+            <span class="hud-label">PRESSURE</span>
+            <strong id="hud-pressure">20 / 100</strong>
+          </div>
+
+          <div class="hud-pill hud-pill--stability">
+            <span class="hud-label">STABILITY HOLD</span>
+            <strong id="hud-stability">0.0s / 3.0s</strong>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--right">
+          <button id="btn-hud-sound" class="ink-btn ink-btn--icon" type="button" title="Toggle Sound (M)">🔊</button>
+          <button id="btn-hud-restart" class="ink-btn ink-btn--small" type="button" title="Restart Level (R)">↻ Restart</button>
+          <button id="btn-hud-pause" class="ink-btn ink-btn--small" type="button" title="Pause (P / Esc)">❚❚ Pause</button>
+        </div>
+      </header>
+
+      <!-- Main Canvas Stage -->
+      <main class="canvas-stage">
+        <canvas id="game-canvas" aria-label="Inkstorm Anemometer Laboratory"></canvas>
+
+        <!-- Step-by-Step Level 1 Tutorial Callout -->
+        <div id="tutorial-callout" class="tutorial-callout hidden" role="status" aria-live="polite">
+          <div class="tutorial-header">
+            <span id="tutorial-step-badge" class="tutorial-badge">STEP 1 OF 4</span>
+            <button id="btn-skip-tutorial" class="tutorial-skip" type="button">Skip Tutorial</button>
+          </div>
+          <h3 id="tutorial-title">Select Wind Tower I</h3>
+          <p id="tutorial-body">Press key <strong>1</strong> or click directly on Tower I to inspect and control its anemometer.</p>
+          <div id="tutorial-progress-dots" class="tutorial-dots" aria-hidden="true"></div>
+        </div>
+      </main>
+
+      <!-- Bottom Control Console -->
+      <footer class="hud-bottom">
+        <div class="tower-selector-bar" id="hud-tower-buttons" aria-label="Tower Selector">
+          <!-- Populated dynamically for 3 or 4 towers -->
+        </div>
+
+        <div class="selected-readout" aria-live="polite">
+          <div class="readout-item">
+            <span class="hud-label">SELECTED</span>
+            <strong id="hud-selected-tower">Tower I</strong>
+          </div>
+          <div class="readout-item">
+            <span class="hud-label">ANGLE</span>
+            <strong id="hud-rotor-angle">90°</strong>
+          </div>
+          <div class="readout-item">
+            <span class="hud-label">WIND / TARGET</span>
+            <strong id="hud-wind-readout">30.0 / 30.0 kn</strong>
+          </div>
+        </div>
+
+        <div class="manual-controls">
+          <button id="btn-rotate-left" class="ink-btn ink-btn--control" type="button" title="Decrease Angle (A / Left Arrow)">
+            ↺ −Angle <span class="key-hint">A / ←</span>
+          </button>
+          <button id="btn-rhythm-pulse" class="ink-btn ink-btn--primary ink-btn--control" type="button" title="Apply Rhythm Adjustment (Space)">
+            ✦ Beat Tune <span class="key-hint">Space</span>
+          </button>
+          <button id="btn-rotate-right" class="ink-btn ink-btn--control" type="button" title="Increase Angle (D / Right Arrow)">
+            ↻ +Angle <span class="key-hint">D / →</span>
+          </button>
+        </div>
+
+        <div class="controls-strip">
+          <span><strong>Keys:</strong> 1–4 Select · A/D or ←/→ Angle · Space Beat Tune · P Pause · R Restart · M Mute</span>
+        </div>
+      </footer>
+    </section>
+
 
 
   <!-- Ordered ES6+ Game Modules (compatible with both HTTP servers and local file:// execution) -->
