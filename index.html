@@ -15,7 +15,124 @@
     <!-- Subtle paper grain and ink-wash ambient layer -->
     <div class="parchment-vignette" aria-hidden="true"></div>
 
-  <!-- Screens staged in Phases 3-4 -->
+
+    <!-- ==================== 1. MAIN MENU ==================== -->
+    <section id="menu-screen" class="screen screen--active" aria-label="Main Menu">
+      <div class="manuscript-frame menu-layout">
+        <div class="corner-flourish tl" aria-hidden="true"></div>
+        <div class="corner-flourish tr" aria-hidden="true"></div>
+        <div class="corner-flourish bl" aria-hidden="true"></div>
+        <div class="corner-flourish br" aria-hidden="true"></div>
+
+        <header class="menu-header">
+          <div class="folio-tag">FOLIO NO. IV · AEROMETRIC OBSERVATORY</div>
+          <div class="menu-emblem-wrap">
+            <canvas id="menu-anemometer-canvas" width="220" height="220" aria-label="Animated ink-stroke anemometer"></canvas>
+          </div>
+          <h1 class="game-title">INKSTORM</h1>
+          <p class="game-subtitle">THE RHYTHM OF WIND</p>
+          <p class="menu-epigraph">“Calibrate the brass cups to the pulse of the gale, lest the central vessel rupture in black tempest.”</p>
+        </header>
+
+        <div class="menu-columns">
+          <nav class="menu-actions scroll-panel" aria-label="Main Navigation">
+            <button id="btn-play-game" class="ink-btn ink-btn--primary" type="button">
+              <span class="btn-ornament">❧</span> Play Game
+            </button>
+            <button id="btn-level-select" class="ink-btn" type="button">
+              <span class="btn-ornament">◈</span> Level Selection
+            </button>
+            <button id="btn-how-to-play" class="ink-btn" type="button">
+              <span class="btn-ornament">✧</span> How to Play
+            </button>
+            <button id="btn-settings" class="ink-btn" type="button">
+              <span class="btn-ornament">⚙</span> Settings
+            </button>
+            <button id="btn-menu-sound" class="ink-btn ink-btn--subtle" type="button" aria-pressed="true">
+              Sound: <strong id="menu-sound-label">ON</strong>
+            </button>
+          </nav>
+
+          <aside class="highscores-panel scroll-panel" aria-label="High Scores">
+            <h2 class="panel-heading">Observatory Ledger · High Scores</h2>
+            <div class="ledger-divider"></div>
+            <ul id="menu-highscore-list" class="ledger-list">
+              <!-- Populated dynamically by ui.js -->
+            </ul>
+            <div class="ledger-summary">
+              <div>
+                <span class="stat-label">Best Campaign Score</span>
+                <span id="menu-best-total" class="stat-value">0</span>
+              </div>
+              <div>
+                <span class="stat-label">Highest Combo</span>
+                <span id="menu-best-combo" class="stat-value">0×</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LEVEL SELECTION ==================== -->
+    <section id="level-select-screen" class="screen" aria-label="Level Selection">
+      <div class="manuscript-frame modal-frame">
+        <div class="corner-flourish tl" aria-hidden="true"></div>
+        <div class="corner-flourish tr" aria-hidden="true"></div>
+        <div class="corner-flourish bl" aria-hidden="true"></div>
+        <div class="corner-flourish br" aria-hidden="true"></div>
+
+        <header class="section-header">
+          <div class="folio-tag">CHAMBER REGISTRY</div>
+          <h2>Select Experiment Chamber</h2>
+        </header>
+
+        <div class="level-cards">
+          <article class="level-card scroll-panel" data-level="1">
+            <div class="level-badge">CHAMBER I</div>
+            <h3>Controlled Tutorial Room</h3>
+            <p class="level-desc">
+              A calm parchment observatory with <strong>3 wind towers</strong> and a gentle 78 BPM pulse. Learn tower selection, rotor calibration, and harmonic beat pulses.
+            </p>
+            <ul class="level-specs">
+              <li><span>Towers:</span> <strong>3 Anemometers</strong></li>
+              <li><span>Tempo:</span> <strong>78 BPM (Calm)</strong></li>
+              <li><span>Hazards:</span> <strong>None (Tutorial)</strong></li>
+              <li><span>Best Score:</span> <strong id="lvl1-best-score">—</strong></li>
+              <li><span>Best Time:</span> <strong id="lvl1-best-time">—</strong></li>
+            </ul>
+            <div class="level-card-actions">
+              <button id="btn-start-lvl1" class="ink-btn ink-btn--primary" type="button">Enter Chamber I</button>
+              <button id="btn-replay-tutorial" class="ink-btn ink-btn--small" type="button">Run Guided Tutorial</button>
+            </div>
+          </article>
+
+          <article class="level-card scroll-panel" data-level="2">
+            <div class="level-badge level-badge--red">CHAMBER II</div>
+            <h3>High-Pressure Finale</h3>
+            <p class="level-desc">
+              A turbulent chamber with <strong>4 wind towers</strong>, shifting gale gusts, faster 104 BPM beats, and roving <strong>ink spills</strong> that foul unattended rotors.
+            </p>
+            <ul class="level-specs">
+              <li><span>Towers:</span> <strong>4 Anemometers</strong></li>
+              <li><span>Tempo:</span> <strong>104 BPM (Brisk)</strong></li>
+              <li><span>Hazards:</span> <strong>Moving Ink Spills</strong></li>
+              <li><span>Best Score:</span> <strong id="lvl2-best-score">—</strong></li>
+              <li><span>Best Time:</span> <strong id="lvl2-best-time">—</strong></li>
+            </ul>
+            <div class="level-card-actions">
+              <button id="btn-start-lvl2" class="ink-btn ink-btn--primary" type="button">Enter Chamber II</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-footer">
+          <button id="btn-level-back" class="ink-btn" type="button">← Return to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+
 
   <!-- Ordered ES6+ Game Modules (compatible with both HTTP servers and local file:// execution) -->
   <script defer src="js/storage.js"></script>
