@@ -114,6 +114,66 @@
       }
     }
 
+    draw(ctx, towers) {
+      if (!this.active || !this.spills.length) return;
+      ctx.save();
+
+      for (const s of this.spills) {
+        const target = towers[s.targetIndex];
+        if (target) {
+          // Subtle dashed hazard trajectory line
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(target.rotorCenter.x, target.rotorCenter.y);
+          ctx.strokeStyle = 'rgba(168, 50, 50, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 6]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Ink droplet trail
+        for (let t = 0; t < s.trail.length; t++) {
+          const tr = s.trail[t];
+          const alpha = ((t + 1) / s.trail.length) * 0.35;
+          ctx.beginPath();
+          ctx.arc(tr.x, tr.y, tr.r * ((t + 1) / s.trail.length), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(37, 34, 30, ${alpha})`;
+          ctx.fill();
+        }
+
+        // Organic wobbling ink blob
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.beginPath();
+        const lobes = 10;
+        for (let i = 0; i <= lobes; i++) {
+          const a = (i / lobes) * Math.PI * 2;
+          const rMod = s.radius + Math.sin(a * 3 + s.wobblePhase) * 3.5;
+          const px = Math.cos(a) * rMod;
+          const py = Math.sin(a) * rMod;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#25221E';
+        ctx.fill();
+        ctx.strokeStyle = '#A83232';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Clickable hint glyph
+        ctx.fillStyle = '#F5EBD5';
+        ctx.font = '700 10px Cinzel, Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BLOT', 0, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
   }
 
   global.Inkstorm = global.Inkstorm || {};
