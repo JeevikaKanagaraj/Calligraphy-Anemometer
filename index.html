@@ -15,7 +15,6 @@
     <!-- Subtle paper grain and ink-wash ambient layer -->
     <div class="parchment-vignette" aria-hidden="true"></div>
 
-
     <!-- ==================== 1. MAIN MENU ==================== -->
     <section id="menu-screen" class="screen screen--active" aria-label="Main Menu">
       <div class="manuscript-frame menu-layout">
@@ -344,7 +343,78 @@
       </footer>
     </section>
 
+    <!-- ==================== OVERLAYS: PAUSE / COMPLETE / GAME OVER / FINAL ==================== -->
+    <div id="overlay-backdrop" class="overlay-backdrop hidden">
+      <!-- Pause Screen -->
+      <section id="pause-screen" class="overlay-card manuscript-frame hidden" aria-label="Game Paused">
+        <div class="folio-tag">EXPERIMENT SUSPENDED</div>
+        <h2>Chamber Paused</h2>
+        <div class="scroll-panel pause-audio-controls">
+          <div class="setting-row">
+            <span>Sound</span>
+            <button id="btn-pause-sound" class="ink-btn ink-btn--small" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Metronome</span>
+            <button id="btn-pause-metronome" class="ink-btn ink-btn--small" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Volume</span>
+            <input id="pause-volume-slider" class="ink-slider" type="range" min="0" max="100" value="75" aria-label="Pause Volume" />
+          </div>
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-resume" class="ink-btn ink-btn--primary" type="button">▶ Resume</button>
+          <button id="btn-pause-restart" class="ink-btn" type="button">↻ Restart Level</button>
+          <button id="btn-pause-menu" class="ink-btn" type="button">Return to Main Menu</button>
+        </div>
+      </section>
 
+      <!-- Level Completed Screen (Level 1) -->
+      <section id="level-complete-screen" class="overlay-card manuscript-frame hidden" aria-label="Level Completed">
+        <div class="folio-tag">HARMONIC EQUILIBRIUM ACHIEVED</div>
+        <h2 id="complete-title">Chamber I Stabilized!</h2>
+        <p class="overlay-subtitle" id="complete-subtitle">All anemometers held true within the golden threshold.</p>
+        <div class="results-grid scroll-panel" id="complete-stats">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-next-level" class="ink-btn ink-btn--primary" type="button">Next Level: Chamber II →</button>
+          <button id="btn-complete-restart" class="ink-btn" type="button">Replay Chamber I</button>
+          <button id="btn-complete-menu" class="ink-btn" type="button">Main Menu</button>
+        </div>
+      </section>
+
+      <!-- Game Over Screen -->
+      <section id="game-over-screen" class="overlay-card manuscript-frame hidden" aria-label="Game Over">
+        <div class="folio-tag folio-tag--red">VESSEL RUPTURE · CRITICAL OVERPRESSURE</div>
+        <h2>The Inkstorm Broke Loose</h2>
+        <p class="overlay-subtitle" id="gameover-reason">Central barometer exceeded 100 kPa and shattered the parchment seal.</p>
+        <div class="results-grid scroll-panel" id="gameover-stats">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-gameover-restart" class="ink-btn ink-btn--primary" type="button">↻ Retry Chamber</button>
+          <button id="btn-gameover-menu" class="ink-btn" type="button">Return to Main Menu</button>
+        </div>
+      </section>
+
+      <!-- Final Results Screen (Level 2 Victory) -->
+      <section id="final-results-screen" class="overlay-card manuscript-frame hidden" aria-label="Final Results">
+        <div class="folio-tag">MASTER AEROMANCER CERTIFICATION</div>
+        <h2>The Storm Is Tamed!</h2>
+        <p class="overlay-subtitle" id="final-rank-badge">Rank: Grand Aeromancer</p>
+        <div class="results-grid scroll-panel" id="final-stats">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-play-again" class="ink-btn ink-btn--primary" type="button">Play Again (Chamber I)</button>
+          <button id="btn-final-levels" class="ink-btn" type="button">Level Selection</button>
+          <button id="btn-final-menu" class="ink-btn" type="button">Main Menu</button>
+        </div>
+      </section>
+    </div>
+  </div>
 
   <!-- Ordered ES6+ Game Modules (compatible with both HTTP servers and local file:// execution) -->
   <script defer src="js/storage.js"></script>
@@ -361,4 +431,3 @@
   <script defer src="js/main.js"></script>
 </body>
 </html>
-
