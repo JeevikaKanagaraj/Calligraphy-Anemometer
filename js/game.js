@@ -184,6 +184,162 @@
       }
     }
 
+    selectTower(index) {
+      if (!this.isPlayingState()) return;
+      if (index < 0 || index >= this.towers.length) return;
+      this.sound.unlock();
+      this.player.selectedTowerIndex = index;
+      this.sound.playSelectTower(index);
+
+      if (this.state === 'LEVEL_1_TUTORIAL' && this.tutorialStep === 0 && index === 0) {
+        this._advanceTutorialStep();
+      }
+    }
+
+    evaluateRhythmGrade() {
+      const beatDuration = 60 / this.currentLevel.bpm;
+      const distPhase = Math.min(this.beatPhase, 1 - this.beatPhase);
+      const dtBeat = distPhase * beatDuration;
+      if (dtBeat <= 0.125) return 'PERFECT';
+      if (dtBeat <= 0.23) return 'GOOD';
+      return 'MISS';
+    }
+
+    adjustSelectedTowerAngle(direction) {
+      if (!this.isPlayingState()) return;
+      this.sound.unlock();
+      const tower = this.towers[this.player.selectedTowerIndex];
+      if (!tower) return;
+
+      const stepDeg = 7 * direction;
+      const result = tower.adjustAngle(stepDeg);
+
+      if (result.fouled) {
+        this.sound.playInkSplash();
+        this.particles.spawnFloatingText(tower.rotorCenter.x, tower.rotorCenter.y - 36, 'JAMMED!', '#A83232', 16);
+        this.pressureGauge.addPressure(2);
+        return;
+      }
+
+      this.sound.playRotorStep(direction);
+      const grade = this.evaluateRhythmGrade();
+
+      if (!result.towardTarget && Math.abs(tower.windSpeed - tower.targetSpeed) > tower.tolerance) {
+        // Incorrect adjustment moving away from target raises pressure & resets combo
+        this.pressureGauge.addPressure(2.4);
+        this.player.recordRhythmResult('MISS', 0);
+        this.particles.spawnFloatingText(tower.rotorCenter.x, tower.rotorCenter.y - 38, 'OFF COURSE', '#A83232', 15);
+      } else if (grade === 'PERFECT' || grade === 'GOOD') {
+        this.player.recordRhythmResult(grade, 75);
+        this.pressureGauge.addPressure(grade === 'PERFECT' ? -2.2 : -1.1);
+        tower.triggerFlash(grade === 'PERFECT' ? '#C5A46D' : '#4B6B47');
+        this.particles.spawnGoldenSparks(tower.rotorCenter.x, tower.rotorCenter.y, grade === 'PERFECT' ? 10 : 6);
+        this.particles.spawnFloatingText(
+          tower.rotorCenter.x,
+          tower.rotorCenter.y - 38,
+          grade === 'PERFECT' ? 'PERFECT!' : 'GOOD',
+          grade === 'PERFECT' ? '#7C5815' : '#4B6B47',
+          17
+        );
+      } else {
+        // Neutral manual step (only slight pressure if pushing limits)
+        if (!result.moved) {
+          this.pressureGauge.addPressure(1.5);
+        }
+      }
+
+      if (this.state === 'LEVEL_1_TUTORIAL' && this.tutorialStep === 1 && this.towers[0].isBalanced()) {
+        this._advanceTutorialStep();
+      }
+    }
+
+    triggerRhythmPulse() {
+      if (!this.isPlayingState()) return;
+      this.sound.unlock();
+      const tower = this.towers[this.player.selectedTowerIndex];
+      if (!tower) return;
+
+      const grade = this.evaluateRhythmGrade();
+      this.sound.playRhythmResult(grade, this.player.combo);
+
+      if (grade === 'PERFECT' || grade === 'GOOD') {
+        const nudge = grade === 'PERFECT' ? 9 : 4.5;
+        const nudgeRes = tower.applyRhythmNudge(nudge, grade);
+        this.player.recordRhythmResult(grade, 140);
+        this.pressureGauge.addPressure(grade === 'PERFECT' ? -5.5 : -3.0);
+
+        // In Level 2, a PERFECT pulse also disperses an approaching ink spill targeting this tower!
+        if (grade === 'PERFECT' && this.inkSpills.active) {
+          const cleared = this.inkSpills.disperseTargetingTower(tower.index);
+          if (cleared) {
+            this.player.inkBlotted += 1;
+            this.player.addScore(60);
+            this.sound.playInkBlot();
+            this.particles.spawnInkBurst(cleared.x, cleared.y, 14, '#25221E', 130);
+            this.particles.spawnFloatingText(cleared.x, cleared.y - 16, 'DISPERSED +60', '#C5A46D', 15);
+          }
+        }
+
+        if (nudgeRes.clearedFoul) {
+          this.particles.spawnFloatingText(tower.rotorCenter.x, tower.rotorCenter.y - 42, 'CLEANSED!', '#C5A46D', 18);
+        } else {
+          this.particles.spawnGoldenSparks(tower.rotorCenter.x, tower.rotorCenter.y, grade === 'PERFECT' ? 16 : 9);
+          this.particles.spawnFloatingText(
+            tower.rotorCenter.x,
+            tower.rotorCenter.y - 40,
+            grade === 'PERFECT' ? 'PERFECT!' : 'GOOD!',
+            grade === 'PERFECT' ? '#7C5815' : '#4B6B47',
+            grade === 'PERFECT' ? 21 : 18
+          );
+        }
+
+        if (this.state === 'LEVEL_1_TUTORIAL' && this.tutorialStep === 2) {
+          this._advanceTutorialStep();
+        }
+      } else {
+        this.player.recordRhythmResult('MISS', 0);
+        this.pressureGauge.addPressure(5.0);
+        tower.errorShake = 0.25;
+        this.particles.spawnInkBurst(tower.rotorCenter.x, tower.rotorCenter.y, 8, '#A83232', 80);
+        this.particles.spawnFloatingText(tower.rotorCenter.x, tower.rotorCenter.y - 38, 'MISS!', '#A83232', 18);
+      }
+    }
+
+    handleCanvasClick(x, y) {
+      this.sound.unlock();
+
+      // Priority 1: check ink spills so player can blot them cleanly
+      if (this.inkSpills.active) {
+        const blotted = this.inkSpills.blotAtPoint(x, y);
+        if (blotted) {
+          this.player.inkBlotted += 1;
+          this.player.addScore(50);
+          this.sound.playInkBlot();
+          this.particles.spawnInkBurst(blotted.x, blotted.y, 16, '#25221E', 135);
+          this.particles.spawnFloatingText(blotted.x, blotted.y - 14, 'BLOTTED +50', '#4B6B47', 16);
+          return;
+        }
+      }
+
+      // Priority 2: check tower selection
+      for (const tower of this.towers) {
+        if (tower.containsPoint(x, y)) {
+          this.selectTower(tower.index);
+          return;
+        }
+      }
+    }
+
+    _advanceTutorialStep() {
+      const steps = this.currentLevel.tutorialSteps;
+      if (this.tutorialStep < steps.length - 1) {
+        this.tutorialStep += 1;
+        this.ui.updateTutorialCallout(true, steps[this.tutorialStep], this.tutorialStep, steps.length);
+      } else {
+        this.storage.markTutorialCompleted();
+        this.setState('LEVEL_1_PLAY');
+      }
+    }
 
     resizeCanvas() {
       const parent = this.canvas.parentElement;
@@ -251,7 +407,272 @@
       }
     }
 
+    loop(timestamp) {
+      const rawDt = (timestamp - this.lastTimestamp) / 1000;
+      this.lastTimestamp = timestamp;
+      const dt = Math.min(0.05, Math.max(0, rawDt));
 
+      if (this.state === 'MAIN_MENU') {
+        this.ui.updateMenuAnimation(dt);
+      } else if (this.isPlayingState()) {
+        this.updateGameplay(dt, timestamp / 1000);
+        this.renderGameplay(timestamp / 1000);
+      } else if (this.state === 'PAUSED') {
+        this.renderGameplay(timestamp / 1000);
+      }
+
+      requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    updateGameplay(dt, timeSec) {
+      const lvl = this.currentLevel;
+      this.player.elapsedTime += dt;
+      if (this.player.lastJudgmentTimer > 0) {
+        this.player.lastJudgmentTimer = Math.max(0, this.player.lastJudgmentTimer - dt);
+      }
+
+      // Rhythm Metronome Phase
+      const beatsPerSec = lvl.bpm / 60;
+      const prevPhase = this.beatPhase;
+      this.beatPhase = (this.beatPhase + dt * beatsPerSec) % 1;
+      if (this.beatPhase < prevPhase) {
+        this.beatCount += 1;
+        this.sound.playMetronomeBeat(this.beatCount % 4 === 0);
+      }
+
+      // Update Towers & compute net pressure drift
+      let totalImbalance = 0;
+      let balancedCount = 0;
+      for (const tower of this.towers) {
+        tower.update(dt, this.player.elapsedTime);
+        if (tower.isBalanced()) {
+          balancedCount += 1;
+        } else {
+          totalImbalance += tower.getImbalanceMagnitude();
+        }
+      }
+
+      // Update Central Pressure
+      const pressureIncrease = totalImbalance * lvl.pressureSensitivity * dt;
+      const pressureRelief =
+        balancedCount === this.towers.length
+          ? lvl.pressureReliefRate * 2.2 * dt
+          : balancedCount * lvl.pressureReliefRate * 0.45 * dt;
+
+      // Keep tutorial calm during first 3 guided steps so player isn't rushed
+      const inEarlyTutorial = this.state === 'LEVEL_1_TUTORIAL' && this.tutorialStep < 3;
+      if (inEarlyTutorial) {
+        this.pressureGauge.pressure = Math.min(48, Math.max(15, this.pressureGauge.pressure + (pressureIncrease - pressureRelief) * 0.35));
+      } else {
+        this.pressureGauge.addPressure(pressureIncrease - pressureRelief);
+      }
+      this.pressureGauge.update(dt);
+
+      // Warning chime when over redline
+      if (this.warningCooldown > 0) this.warningCooldown -= dt;
+      if (this.pressureGauge.isOverRedline() && this.warningCooldown <= 0) {
+        this.sound.playWarning();
+        this.warningCooldown = 1.4;
+      }
+
+      // Update Ink Spills (Level 2)
+      this.inkSpills.update(dt, this.towers, this.canvasWidth, this.canvasHeight, (hitTower, spill) => {
+        hitTower.foul(2.6);
+        this.player.inkCollisions += 1;
+        this.player.addScore(-50);
+        this.player.combo = 0;
+        this.pressureGauge.addPressure(9);
+        this.sound.playInkSplash();
+        this.particles.spawnInkBurst(spill.x, spill.y, 24, '#25221E', 180);
+        this.particles.spawnFloatingText(hitTower.rotorCenter.x, hitTower.rotorCenter.y - 44, 'INK HIT -50', '#A83232', 17);
+      });
+
+      this.particles.update(dt, lvl.windVisualMultiplier);
+
+      // Stability Check & Win/Lose Conditions
+      const allBalanced = balancedCount === this.towers.length;
+      const safePressure = !this.pressureGauge.isOverRedline();
+
+      if (allBalanced && safePressure && !inEarlyTutorial) {
+        this.player.stabilityTimer += dt;
+        this.player.addScore(18 * dt);
+      } else {
+        this.player.stabilityTimer = Math.max(0, this.player.stabilityTimer - dt * 1.4);
+      }
+
+      this.ui.updateHUD(lvl, this.player, this.towers, this.pressureGauge, this.beatPhase);
+
+      if (this.pressureGauge.isRuptured()) {
+        this._handleGameOver();
+        return;
+      }
+
+      if (this.player.stabilityTimer >= lvl.requiredStability) {
+        this._handleLevelComplete();
+      }
+    }
+
+    _buildRunSummary(won) {
+      const lvl = this.currentLevel;
+      const prevBest = this.storage.getLevelBest(lvl.id);
+      const bestScore = Math.max(this.player.score, prevBest ? prevBest.score : 0);
+      return {
+        level: lvl.id,
+        levelName: lvl.title,
+        score: this.player.score,
+        bestScore,
+        accuracy: this.player.getAccuracyPercent(),
+        successfulAdjustments: this.player.successfulAdjustments,
+        totalAttempts: this.player.totalAttempts,
+        rhythmSummary: this.player.getRhythmSummary(),
+        bestCombo: this.player.bestCombo,
+        timeSec: this.player.elapsedTime,
+        inkBlotted: this.player.inkBlotted,
+        inkCollisions: this.player.inkCollisions,
+        won
+      };
+    }
+
+    _handleLevelComplete() {
+      const lvl = this.currentLevel;
+      // Completion & clean-chamber bonuses
+      const timeBonus = Math.max(100, Math.round(650 - this.player.elapsedTime * 6));
+      const cleanBonus = this.player.inkCollisions === 0 ? 300 : Math.max(0, 200 - this.player.inkCollisions * 50);
+      this.player.addScore(timeBonus + cleanBonus);
+
+      if (lvl.id === 1) {
+        this.storage.markTutorialCompleted();
+      }
+
+      const summary = this._buildRunSummary(true);
+      this.storage.recordRun(summary);
+      this.sound.playLevelComplete();
+      this.particles.spawnGoldenSparks(this.pressureGauge.cx, this.pressureGauge.cy, 32);
+
+      if (lvl.id === 1) {
+        this.ui.populateResults('complete-stats', summary);
+        this.setState('LEVEL_COMPLETE');
+      } else {
+        const rank =
+          summary.accuracy >= 88 && summary.inkCollisions <= 1
+            ? 'Grand Aeromancer (S-Rank)'
+            : summary.accuracy >= 70
+              ? 'Master of Brass & Gale (A-Rank)'
+              : 'Observatory Apprentice (B-Rank)';
+        const rankEl = document.getElementById('final-rank-badge');
+        if (rankEl) rankEl.textContent = `Rank: ${rank}`;
+        this.ui.populateResults('final-stats', summary);
+        this.setState('FINAL_RESULTS');
+      }
+    }
+
+    _handleGameOver() {
+      const summary = this._buildRunSummary(false);
+      this.storage.recordRun(summary);
+      this.sound.playGameOver();
+      this.particles.spawnInkBurst(this.pressureGauge.cx, this.pressureGauge.cy, 44, '#25221E', 240);
+      this.ui.populateResults('gameover-stats', summary);
+      this.setState('GAME_OVER');
+    }
+
+    renderGameplay(timeSec) {
+      const ctx = this.ctx;
+      const w = this.canvasWidth;
+      const h = this.canvasHeight;
+
+      ctx.save();
+      ctx.scale(this.dpr, this.dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      // Manuscript background grid & compass markings
+      this._drawLaboratoryBackdrop(ctx, w, h);
+
+      // Flowing wind ribbons
+      this.particles.drawWindStreams(ctx);
+
+      // Ink conduits linking each tower to the Central Pressure Gauge
+      this._drawConduits(ctx);
+
+      // Towers
+      this.towers.forEach((tower) => {
+        tower.draw(ctx, tower.index === this.player.selectedTowerIndex, this.beatPhase);
+      });
+
+      // Central Pressure Gauge
+      this.pressureGauge.draw(
+        ctx,
+        this.player.stabilityTimer,
+        this.currentLevel.requiredStability,
+        timeSec
+      );
+
+      // Moving Ink Spills (Level 2)
+      this.inkSpills.draw(ctx, this.towers);
+
+      // Foreground ink particles & floating feedback
+      this.particles.drawForeground(ctx);
+
+      ctx.restore();
+    }
+
+    _drawLaboratoryBackdrop(ctx, w, h) {
+      ctx.save();
+      // Subtle sepia blueprint grid
+      ctx.strokeStyle = 'rgba(121, 92, 59, 0.11)';
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let gx = step; gx < w; gx += step) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = step; gy < h; gy += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Faint compass rose behind central gauge
+      const cx = this.pressureGauge.cx;
+      const cy = this.pressureGauge.cy;
+      const roseR = this.pressureGauge.radius + 46;
+      ctx.beginPath();
+      ctx.arc(cx, cy, roseR, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(121, 92, 59, 0.22)';
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    _drawConduits(ctx) {
+      const gx = this.pressureGauge.cx;
+      const gy = this.pressureGauge.cy;
+
+      ctx.save();
+      for (const tower of this.towers) {
+        const ax = tower.x + tower.width * 0.5;
+        const ay = tower.y + tower.height * 0.5;
+        const balanced = tower.isBalanced();
+
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.quadraticCurveTo((ax + gx) * 0.5, gy, gx, gy);
+        ctx.strokeStyle = balanced ? 'rgba(75, 107, 71, 0.45)' : 'rgba(168, 50, 50, 0.45)';
+        ctx.lineWidth = balanced ? 3 : 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.quadraticCurveTo((ax + gx) * 0.5, gy, gx, gy);
+        ctx.strokeStyle = '#25221E';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   global.Inkstorm = global.Inkstorm || {};
