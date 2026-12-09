@@ -168,6 +168,244 @@
       }
     }
 
+    draw(ctx, isSelected, beatPhase) {
+      const shakeX = this.errorShake > 0 ? Math.sin(this.errorShake * 70) * 4 : 0;
+      const x = this.x + shakeX;
+      const y = this.y;
+      const w = this.width;
+      const h = this.height;
+      const balanced = this.isBalanced();
+      const fouled = this.fouledTimer > 0;
+
+      ctx.save();
+
+      // Tower shadow
+      ctx.fillStyle = 'rgba(37, 34, 30, 0.14)';
+      ctx.fillRect(x + 6, y + 7, w, h);
+
+      // Scroll-parchment tower body
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      grad.addColorStop(0, '#F5EBD5');
+      grad.addColorStop(0.55, '#E8D9B5');
+      grad.addColorStop(1, '#DAC394');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      // Selection highlight glow
+      if (isSelected) {
+        ctx.save();
+        ctx.strokeStyle = '#C5A46D';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(x - 4, y - 4, w + 8, h + 8);
+        ctx.restore();
+      }
+
+      // Outer ink frame & inner manuscript border
+      ctx.strokeStyle = fouled ? '#A83232' : '#25221E';
+      ctx.lineWidth = isSelected ? 2.8 : 2;
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.strokeStyle = '#795C3B';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
+
+      // Pulse flash overlay
+      if (this.pulseFlash > 0) {
+        ctx.save();
+        ctx.globalAlpha = this.pulseFlash * 0.25;
+        ctx.fillStyle = this.pulseColor;
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
+
+      // Header Banner: Tower Roman numeral & Status Lamp
+      ctx.fillStyle = '#25221E';
+      ctx.font = `700 ${Math.max(12, Math.round(w * 0.088))}px Cinzel, Georgia, serif`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`TOWER ${this.roman}`, x + 12, y + 19);
+
+      // Status Lamp
+      const lampX = x + w - 18;
+      const lampY = y + 19;
+      ctx.beginPath();
+      ctx.arc(lampX, lampY, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = fouled ? '#A83232' : balanced ? '#4B6B47' : '#C5A46D';
+      ctx.fill();
+      ctx.strokeStyle = '#25221E';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Divider
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 32);
+      ctx.lineTo(x + w - 10, y + 32);
+      ctx.strokeStyle = 'rgba(121, 92, 59, 0.5)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // --- 1. Rotating Cup Anemometer & Angle Protractor ---
+      const rx = x + w * 0.5;
+      const ry = y + h * 0.32;
+      const armLen = Math.min(w * 0.27, h * 0.16);
+
+      // If selected, draw contracting rhythm ring around the rotor!
+      if (isSelected) {
+        const beatProximity = 1 - Math.abs(beatPhase - 0.5) * 2; // peaks near 0/1
+        const ringScale = 1.05 + (1 - beatPhase) * 0.45;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rx, ry, armLen * ringScale, 0, Math.PI * 2);
+        ctx.strokeStyle = beatProximity < 0.25 ? 'rgba(197, 164, 109, 0.9)' : 'rgba(121, 92, 59, 0.38)';
+        ctx.lineWidth = beatProximity < 0.25 ? 2.5 : 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Angle Protractor Arc (0° to 180°)
+      const arcR = armLen + 11;
+      ctx.beginPath();
+      ctx.arc(rx, ry, arcR, Math.PI, 0, false);
+      ctx.strokeStyle = 'rgba(121, 92, 59, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Rotor Intake Angle Pointer on protractor
+      const pointerRad = Math.PI + (this.displayAngle / 180) * Math.PI;
+      const px1 = rx + Math.cos(pointerRad) * (arcR - 5);
+      const py1 = ry + Math.sin(pointerRad) * (arcR - 5);
+      const px2 = rx + Math.cos(pointerRad) * (arcR + 7);
+      const py2 = ry + Math.sin(pointerRad) * (arcR + 7);
+      ctx.beginPath();
+      ctx.moveTo(px1, py1);
+      ctx.lineTo(px2, py2);
+      ctx.strokeStyle = '#A83232';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // 4-Cup Anemometer Arms
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(this.cupRotation);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(armLen, 0);
+        ctx.strokeStyle = '#25221E';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Hand-drawn cup hemisphere
+        ctx.beginPath();
+        ctx.arc(armLen, 0, 6.5, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#25221E' : '#795C3B';
+        ctx.fill();
+        ctx.strokeStyle = '#25221E';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Center brass hub
+      ctx.beginPath();
+      ctx.arc(rx, ry, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#C5A46D';
+      ctx.fill();
+      ctx.strokeStyle = '#25221E';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Angle label beneath rotor
+      ctx.fillStyle = '#795C3B';
+      ctx.font = `700 ${Math.max(11, Math.round(w * 0.072))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`∠ ${Math.round(this.angle)}°`, rx, ry + armLen + 20);
+
+      // --- 2. Wind-Speed Gauge Dial ---
+      const gx = x + w * 0.5;
+      const gy = y + h * 0.77;
+      const gr = Math.min(w * 0.34, h * 0.175);
+
+      // Dial Face
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fillStyle = '#F5EBD5';
+      ctx.fill();
+      ctx.strokeStyle = '#25221E';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Target acceptable band in green/gold
+      const minT = Math.max(0, this.targetSpeed - this.tolerance) / this.maxGaugeSpeed;
+      const maxT = Math.min(1, (this.targetSpeed + this.tolerance) / this.maxGaugeSpeed);
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr - 5, Math.PI + minT * Math.PI, Math.PI + maxT * Math.PI, false);
+      ctx.strokeStyle = 'rgba(75, 107, 71, 0.58)';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+
+      // Target tick mark
+      const targetRatio = Math.min(1, Math.max(0, this.targetSpeed / this.maxGaugeSpeed));
+      const targetAngle = Math.PI + targetRatio * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(gx + Math.cos(targetAngle) * (gr - 11), gy + Math.sin(targetAngle) * (gr - 11));
+      ctx.lineTo(gx + Math.cos(targetAngle) * (gr + 2), gy + Math.sin(targetAngle) * (gr + 2));
+      ctx.strokeStyle = '#C5A46D';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Live Wind Speed Needle
+      const speedRatio = Math.min(1, Math.max(0, this.displayWindSpeed / this.maxGaugeSpeed));
+      const needleAngle = Math.PI + speedRatio * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + Math.cos(needleAngle) * (gr - 4), gy + Math.sin(needleAngle) * (gr - 4));
+      ctx.strokeStyle = balanced ? '#4B6B47' : '#A83232';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(gx, gy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#25221E';
+      ctx.fill();
+
+      // Numeric Speed & Target Readouts
+      ctx.fillStyle = '#25221E';
+      ctx.font = `700 ${Math.max(11, Math.round(w * 0.078))}px "JetBrains Mono", monospace`;
+      ctx.fillText(`${this.displayWindSpeed.toFixed(1)} kn`, gx, gy + 15);
+
+      ctx.fillStyle = balanced ? '#4B6B47' : '#795C3B';
+      ctx.font = `600 ${Math.max(10, Math.round(w * 0.068))}px Cinzel, Georgia, serif`;
+      ctx.fillText(
+        fouled ? 'INK FOULED!' : balanced ? 'BALANCED ✓' : `TARGET ${this.targetSpeed.toFixed(0)} kn`,
+        gx,
+        gy + 31
+      );
+
+      // Ink Fouled Overlay if hit by Ink Spill
+      if (fouled) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(37, 34, 30, 0.72)';
+        ctx.beginPath();
+        ctx.arc(rx - 10, ry + 6, 18, 0, Math.PI * 2);
+        ctx.arc(rx + 12, ry - 4, 15, 0, Math.PI * 2);
+        ctx.arc(rx + 2, ry + 14, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F5EBD5';
+        ctx.font = '700 11px Cinzel, Georgia, serif';
+        ctx.fillText(`JAMMED ${this.fouledTimer.toFixed(1)}s`, rx, ry);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
   }
 
   global.Inkstorm = global.Inkstorm || {};
