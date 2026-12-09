@@ -74,3 +74,7 @@ From the project root directory:
 ## Levels
 1. **Chamber I: Controlled Tutorial Room** — 3 towers, calm 78 BPM rhythm, guided 4-step interactive tutorial, 3.0s stability hold.
 2. **Chamber II: High-Pressure Finale** — 4 towers, shifting wind gusts, 104 BPM tempo, higher pressure sensitivity, moving ink-spill hazards, 4.0s stability hold.
+
+## Development History
+
+See [PHASES.md](PHASES.md) for the complete 20-phase and 30-commit development breakdown.
