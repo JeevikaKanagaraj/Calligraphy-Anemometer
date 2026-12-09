@@ -132,6 +132,112 @@
       </div>
     </section>
 
+    <!-- ==================== 3. HOW TO PLAY ==================== -->
+    <section id="how-to-play-screen" class="screen" aria-label="How to Play">
+      <div class="manuscript-frame modal-frame">
+        <div class="corner-flourish tl" aria-hidden="true"></div>
+        <div class="corner-flourish tr" aria-hidden="true"></div>
+        <div class="corner-flourish bl" aria-hidden="true"></div>
+        <div class="corner-flourish br" aria-hidden="true"></div>
+
+        <header class="section-header">
+          <div class="folio-tag">OPERATIONAL TREATISE</div>
+          <h2>How to Command the Anemometers</h2>
+        </header>
+
+        <div class="guide-grid">
+          <div class="scroll-panel guide-block">
+            <h3>1. Balance All Wind Towers</h3>
+            <p>Each parchment tower houses a rotating cup anemometer and wind gauge. Select a tower (<code>1–4</code> or click it) and adjust its rotor angle (<code>0°–180°</code>). Higher angles capture more wind and increase wind speed; lower angles reduce wind speed.</p>
+          </div>
+          <div class="scroll-panel guide-block">
+            <h3>2. Guard the Central Pressure</h3>
+            <p>Unbalanced towers drive pressure upward in the central barometer. Keep the needle below the <strong>Critical Redline (75 kPa)</strong>. Reaching <strong>100 kPa</strong> ruptures the chamber! Hold all towers balanced under the redline for the stability duration to win.</p>
+          </div>
+          <div class="scroll-panel guide-block">
+            <h3>3. Ride the Rhythm Pulse</h3>
+            <p>Watch the pulsing circular beat dial (and listen to the optional metronome). Making adjustments or pressing <code>Space</code> (<em>Rhythm Tune</em>) on the beat scores <strong>PERFECT</strong> or <strong>GOOD</strong>, builds your combo multiplier, finely tunes the tower, and vents central pressure.</p>
+          </div>
+          <div class="scroll-panel guide-block">
+            <h3>4. Defend Against Ink Spills (Chamber II)</h3>
+            <p>In Level 2, moving ink spills drift across the laboratory. If one hits a tower, it jams that rotor briefly and spikes pressure. <strong>Click an approaching ink spill</strong> to blot it away, or fire a <code>PERFECT</code> rhythm pulse on the targeted tower to disperse it!</p>
+          </div>
+        </div>
+
+        <div class="scroll-panel controls-reference">
+          <h3>Controls Reference</h3>
+          <div class="key-grid">
+            <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> — Select Tower</div>
+            <div><kbd>A</kbd> / <kbd>←</kbd> — Decrease Rotor Angle</div>
+            <div><kbd>D</kbd> / <kbd>→</kbd> — Increase Rotor Angle</div>
+            <div><kbd>Space</kbd> — Apply Rhythm Tune</div>
+            <div><kbd>P</kbd> / <kbd>Esc</kbd> — Pause / Resume</div>
+            <div><kbd>R</kbd> — Restart Level</div>
+            <div><kbd>M</kbd> — Toggle Sound</div>
+            <div><strong>Mouse</strong> — Click towers, ink spills, &amp; HUD dials</div>
+          </div>
+        </div>
+
+        <div class="section-footer">
+          <button id="btn-howto-play-now" class="ink-btn ink-btn--primary" type="button">Begin Experiment</button>
+          <button id="btn-howto-back" class="ink-btn" type="button">← Return to Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. SETTINGS ==================== -->
+    <section id="settings-screen" class="screen" aria-label="Settings">
+      <div class="manuscript-frame modal-frame modal-frame--compact">
+        <div class="corner-flourish tl" aria-hidden="true"></div>
+        <div class="corner-flourish tr" aria-hidden="true"></div>
+        <div class="corner-flourish bl" aria-hidden="true"></div>
+        <div class="corner-flourish br" aria-hidden="true"></div>
+
+        <header class="section-header">
+          <div class="folio-tag">ACOUSTIC &amp; INSTRUMENT CALIBRATION</div>
+          <h2>Observatory Settings</h2>
+        </header>
+
+        <div class="scroll-panel settings-list">
+          <div class="setting-row">
+            <div>
+              <strong>Master Audio</strong>
+              <p class="setting-help">Enable or mute all synthesized laboratory sounds.</p>
+            </div>
+            <button id="btn-setting-sound" class="ink-btn ink-btn--small" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Master Volume</strong>
+              <p class="setting-help">Adjust output gain (<span id="setting-volume-value">75%</span>).</p>
+            </div>
+            <input id="setting-volume-slider" class="ink-slider" type="range" min="0" max="100" value="75" aria-label="Master Volume" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Metronome Beat Tick</strong>
+              <p class="setting-help">Audible brass pendulum click on each rhythm beat.</p>
+            </div>
+            <button id="btn-setting-metronome" class="ink-btn ink-btn--small" type="button">ON</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Reset High Scores</strong>
+              <p class="setting-help">Clear saved LocalStorage records and start fresh.</p>
+            </div>
+            <button id="btn-setting-reset-scores" class="ink-btn ink-btn--danger ink-btn--small" type="button">Clear Ledger</button>
+          </div>
+        </div>
+
+        <div class="section-footer">
+          <button id="btn-settings-back" class="ink-btn ink-btn--primary" type="button">Done</button>
+        </div>
+      </div>
+    </section>
+
 
 
   <!-- Ordered ES6+ Game Modules (compatible with both HTTP servers and local file:// execution) -->

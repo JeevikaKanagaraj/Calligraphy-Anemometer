@@ -160,6 +160,151 @@ body {
   font-weight: 700;
 }
 
+/* ==================== MAIN MENU ==================== */
+.menu-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.menu-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.menu-emblem-wrap {
+  width: 164px;
+  height: 164px;
+  margin: 2px auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#menu-anemometer-canvas {
+  width: 164px;
+  height: 164px;
+  display: block;
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.3vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.05;
+  text-shadow: 2px 2px 0 rgba(197, 164, 109, 0.55);
+}
+
+.game-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(0.88rem, 1.5vw, 1.12rem);
+  letter-spacing: 0.34em;
+  color: var(--brown);
+  margin: 4px 0 8px;
+  font-weight: 700;
+}
+
+.menu-epigraph {
+  margin: 0;
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--ink-soft);
+  max-width: 580px;
+}
+
+.menu-columns {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+
+.panel-heading {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  letter-spacing: 0.08em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.ledger-divider {
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--brown), transparent);
+  margin-bottom: 10px;
+}
+
+.ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 140px;
+}
+
+.ledger-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  border-bottom: 1px dashed rgba(121, 92, 59, 0.35);
+  font-size: 0.98rem;
+}
+
+.ledger-list li.ledger-empty {
+  border-bottom: none;
+  color: var(--ink-soft);
+  font-style: italic;
+  justify-content: center;
+  padding-top: 28px;
+}
+
+.ledger-score {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.ledger-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--brown);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--brown);
+  font-family: var(--font-display);
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+}
 
 /* ==================== BUTTONS & INPUTS ==================== */
 .ink-btn {
@@ -258,5 +403,154 @@ body {
   accent-color: var(--brown);
   width: 150px;
   cursor: pointer;
+}
+
+/* ==================== LEVEL SELECT, HOW TO PLAY, SETTINGS ==================== */
+.section-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.section-header h2 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: 1.7rem;
+  letter-spacing: 0.08em;
+}
+
+.level-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.level-card h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  font-size: 1.24rem;
+}
+
+.level-badge {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 3px 8px;
+  border: 1.5px solid var(--brown);
+  background: var(--gold-bright);
+}
+
+.level-badge--red {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.level-desc {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.38;
+}
+
+.level-specs {
+  list-style: none;
+  margin: 4px 0;
+  padding: 8px 0;
+  border-top: 1px dashed var(--brown);
+  border-bottom: 1px dashed var(--brown);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.96rem;
+}
+
+.level-specs li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.level-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.guide-block h3,
+.controls-reference h3 {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  margin: 0 0 6px;
+}
+
+.guide-block p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.38;
+}
+
+.guide-block code,
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background: rgba(37, 34, 30, 0.1);
+  border: 1px solid rgba(121, 92, 59, 0.5);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.key-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  font-size: 0.96rem;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(121, 92, 59, 0.35);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.setting-help {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.section-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
